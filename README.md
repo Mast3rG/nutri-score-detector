@@ -27,12 +27,48 @@ python -m nutri_score_detector verpackung.jpg --debug out.png # annotiertes Bild
 
 # Ganzer Ordner (Batch) mit Ergebnistabelle:
 python -m nutri_score_detector fotos/ --csv ergebnis.csv --annotiert annotated/
+
+# Siegel/Zertifikate zusaetzlich erkennen (Referenzordner, Standard: logos/):
+python -m nutri_score_detector verpackung.jpg --logos --json
+python -m nutri_score_detector fotos/ --logos meine_referenzen/ --csv out.csv
 ```
+
+## Siegel/Zertifikate erkennen (`--logos`)
+
+Neben dem Nutri-Score kann die App feste Siegel per klassischem
+Template-Matching (ohne ML) finden und einordnen. Referenzbilder liegen im
+Ordner `logos/` (Dateiname = Logo-Name). Mitgeliefert werden offizielle
+Referenzen (Quelle: Open Food Facts):
+
+| Referenz | Kategorie |
+|---|---|
+| `eu-organic` (EU-Bio-Blatt), `demeter` | Bio |
+| `fairtrade` | Fairer Handel |
+| `fsc`, `rainforest-alliance` | Forst/Nachhaltigkeit |
+| `v-label-vegan`, `vegan-society` | Vegan/Vegetarisch |
+
+- Einordnung je Fund: **Name, Kategorie, Konfidenz (0..1), Bounding Box**
+  (absolut + im JSON-Output), gedrehte Logos werden mitgeprueft (90-Grad-Schritte).
+- Eigene Siegel ergaenzen: einfach ein ausschneide-sauberers Referenz-PNG
+  (Logo fillig freigestellt oder auf weissem Grund, 100-300 px hoch) in
+  `logos/` legen. Kategorien lassen sich per `logos/logos_meta.json`
+  ueberschreiben: `{"mein-siegel": {"kategorie": "Sonstiges"}}`.
+- Die CSV erhaelt zusaetzlich die Spalten `logos` (z. B. `demeter:0.95`) und
+  `logo_anzahl`; annotierte Bilder zeigen Logo-Funde in Blau, den Nutri-Score
+  weiter in Rot.
+- Gemessen (Testlogos in 22 Groessen-/Platzierungsvarianten auf echten
+  Packshot-Fotos): 21/22 erkannt (nur sehr kleine Logos < ~40 px fallen
+  teils unter die Schwelle), mittlere Konfidenz 0,86, mittleres IoU 0,94,
+  0 Fehlalarme auf den 7 siegelfreien Echtfotos, ~1 s pro Bild.
+- Grenzen: kein Training -> starke Perspektive/das Logo verzoerrernde
+  Kruemung reduzieren die Konfidenz; fuer solche Faelle bleibt der
+  YOLO-Pfad (unten) die robuste Loesung.
 
 ## Test/ Evaluation
 
 Die CSV-Spalten im Batch-Modus: `datei, nutri_score_present, score, confidence,
-bbox_x..h, rel_x..rel_h, area_fraction_of_image, aspect_ratio`.
+bbox_x..h, rel_x..rel_h, area_fraction_of_image, aspect_ratio,
+logos, logo_anzahl`.
 
 ```bash
 # synthetische Verpackungen erzeugen (offizielle Logo-Geometrie):
