@@ -77,10 +77,11 @@ python -m nutri_score_detector.evaluate                    # synthetische Auswer
 python -m nutri_score_detector.evaluate testdata/benchmark.json   # Echtfoto-Auswertung
 ```
 
-Echtfoto-Benchmark (`testdata/benchmark.json`, 7 Packshots): Presence-Genauigkeit
-**100 %** (7/7), Score-Genauigkeit bei manuell eindeutig lesbaren Logos **100 %**
-(4/4); bei 2 weiteren (03, 07) war selbst die Sichtpruefung uneindeutig, beide
-liegen im tolerierten Bereich. Details in der Datei.
+Echtfoto-Benchmark (`testdata/benchmark.json`, 8 Packshots): Presence-Genauigkeit
+**100 %** (8/8, inkl. 2 korrekt abgelehnten Negativtests ohne Nutri-Score),
+Score-Genauigkeit bei manuell eindeutig lesbaren Logos **100 %** (4/4); bei 2
+weiteren (03, 07) war selbst die Sichtpruefung uneindeutig, beide liegen im
+tolerierten Bereich. Details in der Datei.
 
 Aktuelle Ergebnisse auf 150 synthetischen Fronten inkl. Störfarben (seed 42, v6):
 
@@ -106,6 +107,7 @@ kleinen Logos.
 | echtfoto_05 | erkannt | A | links Mitte (sehr klein) | per Zoom verifiziert |
 | echtfoto_06 | erkannt | C | unten links | Kapsel C |
 | echtfoto_07 | erkannt | D | oben rechts Kapsel D | VLM-Ground-Truth unsicher (B oder D) |
+| echtfoto_08 | **korrekt nicht erkannt** | – | – | Bunatate-Hummus (Produktfoto, Web); kein Nutri-Score; VEGAN-Siegel per individueller Referenz auffindbar (0,88) |
 
 ## Wechsel auf echtes Lernen (empfohlen für reale Fotos)
 
