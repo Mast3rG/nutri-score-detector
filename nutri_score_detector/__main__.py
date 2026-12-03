@@ -25,7 +25,7 @@ CSV_FELDER = [
     "datei", "nutri_score_present", "score", "confidence",
     "bbox_x", "bbox_y", "bbox_w", "bbox_h",
     "rel_x", "rel_y", "rel_w", "rel_h",
-    "area_fraction_of_image",
+    "area_fraction_of_image", "aspect_ratio",
 ]
 
 
@@ -45,6 +45,7 @@ def result_row(path: str, result: dict) -> dict:
         "rel_x": rel.get("x", ""), "rel_y": rel.get("y", ""),
         "rel_w": rel.get("w", ""), "rel_h": rel.get("h", ""),
         "area_fraction_of_image": size.get("area_fraction_of_image", ""),
+        "aspect_ratio": result.get("aspect_ratio", ""),
     })
     return row
 

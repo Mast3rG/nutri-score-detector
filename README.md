@@ -32,7 +32,7 @@ python -m nutri_score_detector fotos/ --csv ergebnis.csv --annotiert annotated/
 ## Test/ Evaluation
 
 Die CSV-Spalten im Batch-Modus: `datei, nutri_score_present, score, confidence,
-bbox_x..h, rel_x..rel_h, area_fraction_of_image`.
+bbox_x..h, rel_x..rel_h, area_fraction_of_image, aspect_ratio`.
 
 ```bash
 # synthetische Verpackungen erzeugen (offizielle Logo-Geometrie):
