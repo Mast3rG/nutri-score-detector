@@ -36,6 +36,7 @@ KATEGORIEN = {
     "bio-suisse": "Bio",
     "bioland": "Bio",
     "naturland": "Bio",
+    "naturland-fair": "Bio",
     "fairtrade": "Fairer Handel",
     "fsc": "Forst/Papier",
     "rainforest-alliance": "Nachhaltigkeit",
@@ -55,7 +56,7 @@ class LogoDetector:
                  min_confidence: float = 0.65,
                  scales: tuple | None = None,
                  rotations: tuple = (0, 90, 180, 270),
-                 max_dim: int = 1200,
+                 max_dim: int = 1600,
                  nms_overlap: float = 0.30):
         # feine Skalenleiter: Faktor 1.12 pro Stufe, Bereich 0.25x - 3.0x
         if scales is None:
@@ -114,7 +115,11 @@ class LogoDetector:
     # ---------- Erkennung ----------
 
     def detect(self, image_bgr: np.ndarray) -> list:
-        """Liefert eine Liste von Funds: name, kategorie, confidence, bbox."""
+        """Liefert eine Liste von Funds: name, kategorie, confidence, bbox.
+
+        Zweistufig: Grober Multi-Skalen-Lauf auf verkleinertem Bild (schnell),
+        dann Feinverfeinerung (Drehung/Skalierung/Position) in Vollauflösung.
+        """
         if not self.refs:
             return []
         scene = image_bgr
@@ -127,27 +132,44 @@ class LogoDetector:
         gray = cv2.cvtColor(scene, cv2.COLOR_BGR2GRAY)
         sh, sw = gray.shape
 
+        # ---- Grob-Match auf verkleinerter Kopie (Geschwindigkeit) ----
+        grob_k = max(1.0, max(sh, sw) / 900.0)
+        if grob_k > 1.0:
+            klein = cv2.resize(gray, (round(sw / grob_k), round(sh / grob_k)),
+                               interpolation=cv2.INTER_AREA)
+        else:
+            klein = gray
+        kh, kw = klein.shape
+
         hits = []
         for ref in self.refs:
             best = None
             for rot in self.rotations:
                 tpl = self._rotated(ref["gray"], rot)
-                tpl_c = self._rotated(ref["bgr"], rot)
                 th, tw = tpl.shape[:2]
                 for s in self.scales:
-                    nw, nh = round(tw * s), round(th * s)
-                    if nw < 12 or nh < 12 or nw > sw or nh > sh:
+                    nw, nh = round(tw * s / grob_k), round(th * s / grob_k)
+                    if nw < 10 or nh < 10 or nw > kw or nh > kh:
                         continue
                     small = cv2.resize(tpl, (nw, nh),
                                        interpolation=cv2.INTER_AREA)
-                    res = cv2.matchTemplate(gray, small,
+                    res = cv2.matchTemplate(klein, small,
                                             cv2.TM_CCOEFF_NORMED)
                     _, mx, _, loc = cv2.minMaxLoc(res)
                     if best is None or mx > best[0]:
-                        best = (mx, loc[0], loc[1], nw, nh, rot, s, tpl_c)
-            if best is None or best[0] < self.min_confidence:
+                        best = (mx, loc[0], loc[1], nw, nh, rot)
+            if best is None or best[0] < self.min_confidence * 0.7:
                 continue
-            conf, x, y, nw, nh, rot, s, tpl_c = best
+            conf, x, y, nw, nh, rot = best
+            # ---- Feinverfeinerung in Vollauflösung ----
+            x, y, nw, nh = round(x * grob_k), round(y * grob_k), \
+                round(nw * grob_k), round(nh * grob_k)
+            x = min(max(0, x), sw - 2)
+            y = min(max(0, y), sh - 2)
+            tpl = self._rotated(ref["gray"], rot)
+            tpl_c = self._rotated(ref["bgr"], rot)
+            conf, x, y, nw, nh, rot, tpl_c = self._verfeinern(
+                gray, tpl, tpl_c, conf, x, y, nw, nh, rot, scene, grob_k)
             # Farb-Verifikation: Korrelation der Region mit der Farbreferenz;
             # hebt echte Funde (aehnliche Farben) und drueckt Zufallstreffer
             # in Graustufen-Kontrastmustern.
@@ -171,6 +193,46 @@ class LogoDetector:
 
         hits.sort(key=lambda d: d["confidence"], reverse=True)
         return self._nms(hits)
+
+    def _verfeinern(self, gray, tpl, tpl_c, conf, x, y, nw, nh, rot, scene,
+                    grob_k: float = 1.0):
+        """Sucht um den Grob-Treffer kleine Dreh-/Skalierungsabweichungen und
+        eine leicht verschobene Position; liefert verbesserte Werte plus den
+        passenden Farbtemplate (für die Farb-Verifikation)."""
+        th, tw = tpl.shape[:2]
+        fenster = max(12, round(8 * grob_k))     # Suchradius um (x, y)
+        x0 = max(0, x - fenster)
+        y0 = max(0, y - fenster)
+        x1 = min(gray.shape[1], x + nw + fenster)
+        y1 = min(gray.shape[0], y + nh + fenster)
+        region = gray[y0:y1, x0:x1]
+        if region.shape[0] < nh + 4 or region.shape[1] < nw + 4:
+            return conf, x, y, nw, nh, rot, tpl_c
+        best = (conf, x, y, nw, nh, rot, tpl_c)
+        for dgrad in (-14, -10, -6, -3, 0, 3, 6, 10, 14):
+            for dscale in (0.92, 0.96, 1.0, 1.04, 1.08):
+                w2 = max(12, round(nw * dscale))
+                h2 = max(12, round(nh * dscale))
+                M = cv2.getRotationMatrix2D((w2 / 2, h2 / 2), dgrad, 1.0)
+                cos, sin = abs(M[0, 0]), abs(M[0, 1])
+                rw, rh = int(h2 * sin + w2 * cos), int(h2 * cos + w2 * sin)
+                if rw >= region.shape[1] or rh >= region.shape[0]:
+                    continue
+                M[0, 2] += rw / 2 - w2 / 2
+                M[1, 2] += rh / 2 - h2 / 2
+                t = cv2.warpAffine(
+                    cv2.resize(tpl, (w2, h2), interpolation=cv2.INTER_AREA),
+                    M, (rw, rh), borderValue=255)
+                res = cv2.matchTemplate(region, t, cv2.TM_CCOEFF_NORMED)
+                _, mx, _, loc = cv2.minMaxLoc(res)
+                if mx > best[0]:
+                    tc = cv2.warpAffine(
+                        cv2.resize(tpl_c, (w2, h2),
+                                   interpolation=cv2.INTER_AREA),
+                        M, (rw, rh), borderValue=255)
+                    best = (float(mx), x0 + loc[0], y0 + loc[1], rw, rh,
+                            rot + dgrad, tc)
+        return best
 
     # ---------- Hilfen ----------
 

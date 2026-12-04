@@ -60,7 +60,7 @@
    "file": "testdata/echtfoto_09_src.png",
    "score": "C",
    "score_unsicher": false,
-   "bemerkung": "REWE Bio Kartoffelpuffer 600g (Produktfoto rewe-static, 1200x1200; Link war Google-Ad-Redirect -> rewe.de/angebote/861831): Nutri-Score C unten rechts, per Zoom verifiziert (grosses C, gelbes Band); Detektor C, Konfidenz 1.0, BBox 1000,778,147,61. EU-Bio-Blatt vorhanden, aber nur ~30px -> unter Template-Matching-Grenze, nicht gefunden (bekannte Limitierung); keine anderen Siegel im Bild"
+   "bemerkung": "REWE Bio Kartoffelpuffer 600g (Produktfoto rewe-static, 1200x1200; Link war Google-Ad-Redirect -> rewe.de/angebote/861831): Nutri-Score C unten rechts, per Zoom verifiziert (grosses C, gelbes Band); Detektor C, Konfidenz 1.0, BBox 1000,778,147,61. Siegel nach Verbesserung (Feinverfeinerung + neue Referenzen): Naturland 0.88 (637,613,65x75) und rundes V-Label-Vegan 0.96 (592,714,126x122) korrekt lokalisiert; pixelbasierter Abgleich (NCC 0.84 vs 0.47) belegt Naturland-Design trotz Bioland-Erwartung, Vergleich: testdata/echtfoto_09_siegel_vergleich.png"
   }
  ]
 }

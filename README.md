@@ -42,10 +42,12 @@ Referenzen (Quelle: Open Food Facts):
 
 | Referenz | Kategorie |
 |---|---|
-| `eu-organic` (EU-Bio-Blatt), `demeter` | Bio |
+| `eu-organic` (EU-Bio-Blatt), `demeter`, `naturland`, `bioland` | Bio |
 | `fairtrade` | Fairer Handel |
 | `fsc`, `rainforest-alliance` | Forst/Nachhaltigkeit |
-| `v-label-vegan`, `vegan-society` | Vegan/Vegetarisch |
+| `v-label-vegan` (eckig), `v-label-vegan-rund` (rund), `vegan-society` | Vegan/Vegetarisch |
+
+Alle Referenzen sind als Tafel in `logos/uebersicht.png` zusammengestellt.
 
 - Einordnung je Fund: **Name, Kategorie, Konfidenz (0..1), Bounding Box**
   (absolut + im JSON-Output), gedrehte Logos werden mitgeprueft (90-Grad-Schritte).
@@ -56,10 +58,11 @@ Referenzen (Quelle: Open Food Facts):
 - Die CSV erhaelt zusaetzlich die Spalten `logos` (z. B. `demeter:0.95`) und
   `logo_anzahl`; annotierte Bilder zeigen Logo-Funde in Blau, den Nutri-Score
   weiter in Rot.
-- Gemessen (Testlogos in 22 Groessen-/Platzierungsvarianten auf echten
-  Packshot-Fotos): 21/22 erkannt (nur sehr kleine Logos < ~40 px fallen
-  teils unter die Schwelle), mittlere Konfidenz 0,86, mittleres IoU 0,94,
-  0 Fehlalarme auf den 7 siegelfreien Echtfotos, ~1 s pro Bild.
+- Zweistufig: Grob-Match auf verkleinerter Kopie (schnell), danach
+  Feinverfeinerung (Drehung +/-14 Grad, Skala +/-8 %, Position) in
+  Vollauflösung. Gemessen (10 Referenzen in 32 Groessen-/Platzierungs-
+  varianten auf echten Packshot-Fotos): **32/32 erkannt**, mittleres IoU
+  0,97, 0 Fehlalarme auf den 8 siegelfreien Echtfotos, ~1-2 s pro Bild.
 - Grenzen: kein Training -> starke Perspektive/das Logo verzoerrernde
   Kruemung reduzieren die Konfidenz; fuer solche Faelle bleibt der
   YOLO-Pfad (unten) die robuste Loesung.
@@ -108,7 +111,7 @@ kleinen Logos.
 | echtfoto_06 | erkannt | C | unten links | Kapsel C |
 | echtfoto_07 | erkannt | D | oben rechts Kapsel D | VLM-Ground-Truth unsicher (B oder D) |
 | echtfoto_08 | **korrekt nicht erkannt** | – | – | Bunatate-Hummus (Produktfoto, Web); kein Nutri-Score; VEGAN-Siegel per individueller Referenz auffindbar (0,88) |
-| echtfoto_09 | erkannt | C | unten rechts | REWE Bio Kartoffelpuffer (Produktfoto, Web); per Zoom verifiziert; EU-Bio-Blatt nur ~30 px -> Siegel-Erkennung unter Grenze |
+| echtfoto_09 | erkannt | C | unten rechts | REWE Bio Kartoffelpuffer (Produktfoto, Web); per Zoom verifiziert. Siegel: Naturland (0,88, 65x75 px bei 637,613) + rundes V-Label Vegan (0,96, 126x122 px bei 592,714); Vergleichsbild testdata/echtfoto_09_siegel_vergleich.png |
 
 ## Wechsel auf echtes Lernen (empfohlen für reale Fotos)
 
