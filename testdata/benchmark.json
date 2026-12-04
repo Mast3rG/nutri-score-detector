@@ -55,6 +55,12 @@
    "score": null,
    "score_unsicher": false,
    "bemerkung": "Bunatate Hummus Mediterranean (Produktfoto mixmarkt-express.eu, 800x800): kein Nutri-Score auf der Front; rundes VEGAN-Siegel (rechts Mitte) und EK-Siegel (links) sichtbar; Negativtest bestanden; VEGAN-Siegel per individueller Referenz auffindbar (Konfidenz 0.88, BBox 603,346,118,118)"
+  },
+  {
+   "file": "testdata/echtfoto_09_src.png",
+   "score": "C",
+   "score_unsicher": false,
+   "bemerkung": "REWE Bio Kartoffelpuffer 600g (Produktfoto rewe-static, 1200x1200; Link war Google-Ad-Redirect -> rewe.de/angebote/861831): Nutri-Score C unten rechts, per Zoom verifiziert (grosses C, gelbes Band); Detektor C, Konfidenz 1.0, BBox 1000,778,147,61. EU-Bio-Blatt vorhanden, aber nur ~30px -> unter Template-Matching-Grenze, nicht gefunden (bekannte Limitierung); keine anderen Siegel im Bild"
   }
  ]
 }

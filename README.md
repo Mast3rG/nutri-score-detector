@@ -77,9 +77,9 @@ python -m nutri_score_detector.evaluate                    # synthetische Auswer
 python -m nutri_score_detector.evaluate testdata/benchmark.json   # Echtfoto-Auswertung
 ```
 
-Echtfoto-Benchmark (`testdata/benchmark.json`, 8 Packshots): Presence-Genauigkeit
-**100 %** (8/8, inkl. 2 korrekt abgelehnten Negativtests ohne Nutri-Score),
-Score-Genauigkeit bei manuell eindeutig lesbaren Logos **100 %** (4/4); bei 2
+Echtfoto-Benchmark (`testdata/benchmark.json`, 9 Packshots): Presence-Genauigkeit
+**100 %** (9/9, inkl. 2 korrekt abgelehnten Negativtests ohne Nutri-Score),
+Score-Genauigkeit bei manuell eindeutig lesbaren Logos **100 %** (5/5); bei 2
 weiteren (03, 07) war selbst die Sichtpruefung uneindeutig, beide liegen im
 tolerierten Bereich. Details in der Datei.
 
@@ -108,6 +108,7 @@ kleinen Logos.
 | echtfoto_06 | erkannt | C | unten links | Kapsel C |
 | echtfoto_07 | erkannt | D | oben rechts Kapsel D | VLM-Ground-Truth unsicher (B oder D) |
 | echtfoto_08 | **korrekt nicht erkannt** | – | – | Bunatate-Hummus (Produktfoto, Web); kein Nutri-Score; VEGAN-Siegel per individueller Referenz auffindbar (0,88) |
+| echtfoto_09 | erkannt | C | unten rechts | REWE Bio Kartoffelpuffer (Produktfoto, Web); per Zoom verifiziert; EU-Bio-Blatt nur ~30 px -> Siegel-Erkennung unter Grenze |
 
 ## Wechsel auf echtes Lernen (empfohlen für reale Fotos)
 
