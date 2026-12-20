@@ -1,66 +1,96 @@
 {
- "beschreibung": "Ground Truth fuer echte Verpackungsfotos. score=null heisst 'kein Nutri-Score'. 'score_unsicher' markiert Faelle, in denen selbst die manuelle Sichtpruefung (Zoom) nicht eindeutig war; dort zaehlen alle genannten Scores als richtig.",
- "quellen": "Scores per Zoom-Analyse der Logos verifiziert; echtfoto_03 ist ein sehr kleines Logo, dessen helles B-Band farblich nicht segmentierbar ist.",
- "images": [
-  {
-   "file": "testdata/echtfoto_01_src.png",
-   "score": "D",
-   "score_unsicher": false,
-   "bemerkung": "vertikal ausgerichtetes Logo, links oben; grosses D per Zoom verifiziert"
-  },
-  {
-   "file": "testdata/echtfoto_02_src.png",
-   "score": "E",
-   "score_unsicher": false,
-   "bemerkung": "unten links; grosses E per Zoom verifiziert"
-  },
-  {
-   "file": "testdata/echtfoto_03_src.png",
-   "score": [
-    "A",
-    "B"
-   ],
-   "score_unsicher": true,
-   "bemerkung": "unten links; helles B-Band nicht segmentierbar, Score manuell nicht eindeutig lesbar"
-  },
-  {
-   "file": "testdata/echtfoto_04_src.png",
-   "score": null,
-   "score_unsicher": false,
-   "bemerkung": "Negativtest: AETTA-Firmenlogo mit bunten Buchstaben, kein Nutri-Score"
-  },
-  {
-   "file": "testdata/echtfoto_05_src.png",
-   "score": "A",
-   "score_unsicher": false,
-   "bemerkung": "sehr kleines Logo links Mitte; grosses A per Zoom verifiziert"
-  },
-  {
-   "file": "testdata/echtfoto_06_src.png",
-   "score": "C",
-   "score_unsicher": false,
-   "bemerkung": "Kapsel C"
-  },
-  {
-   "file": "testdata/echtfoto_07_src.png",
-   "score": [
-    "B",
-    "D"
-   ],
-   "score_unsicher": true,
-   "bemerkung": "oben rechts; VLM-Sichtpruefung schwankte zwischen B und D, Detektor liest D"
-  },
-  {
-   "file": "testdata/echtfoto_08_src.png",
-   "score": null,
-   "score_unsicher": false,
-   "bemerkung": "Bunatate Hummus Mediterranean (Produktfoto mixmarkt-express.eu, 800x800): kein Nutri-Score auf der Front; rundes VEGAN-Siegel (rechts Mitte) und EK-Siegel (links) sichtbar; Negativtest bestanden; VEGAN-Siegel per individueller Referenz auffindbar (Konfidenz 0.88, BBox 603,346,118,118)"
-  },
-  {
-   "file": "testdata/echtfoto_09_src.png",
-   "score": "C",
-   "score_unsicher": false,
-   "bemerkung": "REWE Bio Kartoffelpuffer 600g (Produktfoto rewe-static, 1200x1200; Link war Google-Ad-Redirect -> rewe.de/angebote/861831): Nutri-Score C unten rechts, per Zoom verifiziert (grosses C, gelbes Band); Detektor C, Konfidenz 1.0, BBox 1000,778,147,61. Siegel nach Verbesserung (Feinverfeinerung + neue Referenzen): Naturland 0.88 (637,613,65x75) und rundes V-Label-Vegan 0.96 (592,714,126x122) korrekt lokalisiert; pixelbasierter Abgleich (NCC 0.84 vs 0.47) belegt Naturland-Design trotz Bioland-Erwartung, Vergleich: testdata/echtfoto_09_siegel_vergleich.png"
-  }
- ]
+  "beschreibung": "Ground Truth fuer echte Verpackungsfotos. score=null heisst 'kein Nutri-Score'. 'score_unsicher' markiert Faelle, in denen selbst die manuelle Sichtpruefung (Zoom) nicht eindeutig war; dort zaehlen alle genannten Scores als richtig. + 5 REWE-Packshots (rewe_*)",
+  "quellen": "Scores per Zoom-Analyse der Logos verifiziert; echtfoto_03 ist ein sehr kleines Logo, dessen helles B-Band farblich nicht segmentierbar ist.",
+  "images": [
+    {
+      "file": "testdata/echtfoto_01_src.png",
+      "score": "D",
+      "score_unsicher": false,
+      "bemerkung": "vertikal ausgerichtetes Logo, links oben; grosses D per Zoom verifiziert"
+    },
+    {
+      "file": "testdata/echtfoto_02_src.png",
+      "score": "E",
+      "score_unsicher": false,
+      "bemerkung": "unten links; grosses E per Zoom verifiziert"
+    },
+    {
+      "file": "testdata/echtfoto_03_src.png",
+      "score": [
+        "A",
+        "B"
+      ],
+      "score_unsicher": true,
+      "bemerkung": "unten links; helles B-Band nicht segmentierbar, Score manuell nicht eindeutig lesbar"
+    },
+    {
+      "file": "testdata/echtfoto_04_src.png",
+      "score": null,
+      "score_unsicher": false,
+      "bemerkung": "Negativtest: AETTA-Firmenlogo mit bunten Buchstaben, kein Nutri-Score"
+    },
+    {
+      "file": "testdata/echtfoto_05_src.png",
+      "score": "A",
+      "score_unsicher": false,
+      "bemerkung": "sehr kleines Logo links Mitte; grosses A per Zoom verifiziert"
+    },
+    {
+      "file": "testdata/echtfoto_06_src.png",
+      "score": "C",
+      "score_unsicher": false,
+      "bemerkung": "Kapsel C"
+    },
+    {
+      "file": "testdata/echtfoto_07_src.png",
+      "score": [
+        "B",
+        "D"
+      ],
+      "score_unsicher": true,
+      "bemerkung": "oben rechts; VLM-Sichtpruefung schwankte zwischen B und D, Detektor liest D"
+    },
+    {
+      "file": "testdata/echtfoto_08_src.png",
+      "score": null,
+      "score_unsicher": false,
+      "bemerkung": "Bunatate Hummus Mediterranean (Produktfoto mixmarkt-express.eu, 800x800): kein Nutri-Score auf der Front; rundes VEGAN-Siegel (rechts Mitte) und EK-Siegel (links) sichtbar; Negativtest bestanden; VEGAN-Siegel per individueller Referenz auffindbar (Konfidenz 0.88, BBox 603,346,118,118)"
+    },
+    {
+      "file": "testdata/echtfoto_09_src.png",
+      "score": "C",
+      "score_unsicher": false,
+      "bemerkung": "REWE Bio Kartoffelpuffer 600g (Produktfoto rewe-static, 1200x1200; Link war Google-Ad-Redirect -> rewe.de/angebote/861831): Nutri-Score C unten rechts, per Zoom verifiziert (grosses C, gelbes Band); Detektor C, Konfidenz 1.0, BBox 1000,778,147,61. Siegel nach Verbesserung (Feinverfeinerung + neue Referenzen): Naturland 0.88 (637,613,65x75) und rundes V-Label-Vegan 0.96 (592,714,126x122) korrekt lokalisiert; pixelbasierter Abgleich (NCC 0.84 vs 0.47) belegt Naturland-Design trotz Bioland-Erwartung, Vergleich: testdata/echtfoto_09_siegel_vergleich.png"
+    },
+    {
+      "file": "testdata/rewe_03_bio_joghurt_mild_500g.png",
+      "score": "B",
+      "score_unsicher": false,
+      "bemerkung": "REWE Bio Joghurt mild 500g (img.rewe-static.de/1144899). Nutri-Score B unten, per Zoom-Crop visuell verifiziert (Kapsel B). Detektor B, Konfidenz 1.0, BBox 435,1059,125,66."
+    },
+    {
+      "file": "testdata/rewe_11_bauck_protein_hafer.png",
+      "score": null,
+      "score_unsicher": false,
+      "bemerkung": "Bauck Muehle Bio Protein Hafer Muesli (img.rewe-static.de/9060008). KEIN Nutri-Score auf dem Packshot (per Zoom verifiziert: gruene Pfeil-/Blatt-Logos und Muesli-Foto). V1-Detektor meldete FP 'E' conf 1.0 (346x333) -> durch neue Geometrie-Gates (Kapsel-Ratio ≤1.6, Reihenfolge-Check, Paar-Overlap-Gate, Nebenband-Ratio ≥0.55) korrekt entfernt."
+    },
+    {
+      "file": "testdata/rewe_12_koelln_fruechte_muesli.png",
+      "score": null,
+      "score_unsicher": false,
+      "bemerkung": "Koelln Fruechte Hafer-Muesli (img.rewe-static.de/2065295). KEIN Nutri-Score: pixelbasiert geprueft, im GESAMTEN Bild existiert keine gruene A-Komponente >=100px (echtes NS-Logo haette ein A-Band). Detektor meldet weiterhin FP 'C' conf 1.0 @(386,695) 82x115 aus dem Muesli-Foto (getrocknete Fruechte in B/C/D/E-Farben) - bekannter Grenzfall, waere nur mit gruenspezifischer Forderung oder ML loesbar."
+    },
+    {
+      "file": "testdata/rewe_14_ritter_vegan_caramel.png",
+      "score": null,
+      "score_unsicher": false,
+      "bemerkung": "Ritter Sport Salted Caramel vegan (img.rewe-static.de/8859976). KEIN Nutri-Score sichtbar (per Zoom verifiziert). V1-Detektor FP 'A' conf 1.0 (32x98, Kapsel-Ratio 1.94) -> durch Kapsel-Ratio-Gate + Paar-Overlap-Gate korrekt entfernt."
+    },
+    {
+      "file": "testdata/rewe_19_hochland_gouda_200g.png",
+      "score": null,
+      "score_unsicher": false,
+      "bemerkung": "Hochland Kaesecken Gouda 200g (img.rewe-static.de/0272740). KEIN Nutri-Score: FP kam von roten 'Hochland'-Schriftzuegen (3 gleichgrosse E-Kleckse) + gruener Design-Element als 'A'-Kapsel; D/E-Boxen überlappen zu 95% (Purity 0) -> Paar-Overlap-Gate (Kapsel nicht beteiligt) entfernt den FP korrekt."
+    }
+  ]
 }

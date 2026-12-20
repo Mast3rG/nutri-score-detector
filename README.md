@@ -13,6 +13,7 @@ Analysiert Bilder von Verpackungsvorderseiten und beantwortet drei Fragen:
 - **Verifikation über die offizielle Logo-Geometrie** (aus der Charta-SVG gemessen): 5 Farbbaender gleicher Höhe in einer Reihe; das **Score-Band ist eine Kapsel** – ca. 1,2-fache Breite und 1,25-fache Höhe der übrigen Baender und ragt oben/unten über die Bandreihe hinaus. Alle Nicht-Kapsel-Baender sind gleich hoch.
 - **Score-Bestimmung**: Primärsignal ist die **Kapsel** (Breite/Höhe-Verhältnisse je Farbe). Rückfallebene: Größe der weißen Buchstaben-Aussparungen (`letter_margin` ≥ 2.0). Kandidaten ohne Kapsel- oder Buchstaben-Hinweis werden abgelehnt (Schutz vor zufällig bunten Grafiken).
 - **Reinheit**: Stark überlappende Komponentenpaare (Segmentierungsartefakte beim Zusammenschmelzen benachbarter Baender) geben Abzug in der Rangfolge; Kandidaten werden parallel an der Original- und an der bereinigten Komponentenmenge bewertet.
+- **FP-Gegenmaßnahmen für Packshots** (aus dem REWE-Test mit 20 Produktfotos): (1) Kapsel-Ratio ≤ 1,6 — deutlich größere "Kapseln" sind verschmolzene Design-Elemente; (2) **Reihenfolge-Check**: links vom Score-Band dürfen nur kleinere, rechts nur größere Buchstaben stehen (A ganz links ... E ganz rechts); (3) **Paar-Overlap-Gate**: zwei verschiedene Farben mit fast identischer Box (z. B. rote Schriftzüge) sind kein Logo — erlaubt bleibt starke Überlappung nur, wenn die Kapsel selbst beteiligt ist (Band verschmilzt mit ähnlich farbigem Hintergrund); (4) Nebenbänder mind. 0,55 × Mediangröße. Bekannter Rest-FP: bunte Produktfotos (z. B. Müsli mit Früchten) können noch als Score ohne A-Band durchrutschen.
 - **Ausgabe**: Bounding Box in Pixel, relative Position/Größe, Konfidenz, Farb-Anteile (`bbox`, `bbox_relative`, `size` in der JSON-Ausgabe).
 
 ## Nutzung
@@ -112,6 +113,14 @@ kleinen Logos.
 | echtfoto_07 | erkannt | D | oben rechts Kapsel D | VLM-Ground-Truth unsicher (B oder D) |
 | echtfoto_08 | **korrekt nicht erkannt** | – | – | Bunatate-Hummus (Produktfoto, Web); kein Nutri-Score; VEGAN-Siegel per individueller Referenz auffindbar (0,88) |
 | echtfoto_09 | erkannt | C | unten rechts | REWE Bio Kartoffelpuffer (Produktfoto, Web); per Zoom verifiziert. Siegel: Naturland (0,88, 65x75 px bei 637,613) + rundes V-Label Vegan (0,96, 126x122 px bei 592,714); Vergleichsbild testdata/echtfoto_09_siegel_vergleich.png |
+
+### REWE-Packshots (20 Produktfotos, `testdata/rewe_*`)
+
+20 Produktbilder von img.rewe-static.de (via Websuche gefundene Artikelnummer-Pfade), je 1200x1200: Nutella (2), REWE Bio Joghurt (3), Bio/Fairtrade-Kaffee (3), Bio-Müsli (4), Ritter Sport (3), Cola/Limonade (2), Käse (3).
+
+- **Nutri-Score**: 5 Funde — Joghurt mild B, Joghurt Vanille C, Joghurt Stracciatella C, Bio 5-Korn-Müsli A, Kölln Früchte-Müsli C (letzterer bekannter Rest-FP, siehe oben; pixelbasiert geprüft: kein grünes A-Band im Bild). Alle Funde mit Konfidenz 1.0. Die übrigen 15 korrekt ohne Fund (u. a. Nutella, Ritter Sport, Colas — auf diesen Packshots kein Nutri-Score gedruckt).
+- **Siegel**: Fairtrade korrekt auf REWE Bio Caffè Crema Pads (0,88, 87x103 px bei 753,1014; per Zoom verifiziert) und V-Label Vegan auf Bauck Demeter Müsli (0,66, 71x95 px bei 375,123; per Zoom verifiziert). 0 Fehlalarme.
+- Benchmark `testdata/benchmark.json` enthält 5 der REWE-Bilder mit geprüfter Ground Truth (insgesamt 14 Einträge, 0 Zählfehler, Score-Richtigkeit bei sicheren Fällen 100 %).
 
 ## Wechsel auf echtes Lernen (empfohlen für reale Fotos)
 

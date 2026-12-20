@@ -132,11 +132,14 @@ class NutriScoreDetector:
         return True, 1.0
 
     @staticmethod
-    def _max_box_overlap(regions: dict) -> float:
+    def _max_box_overlap(regions: dict) -> tuple[float, str | None, str | None]:
         """Stark ueberlappende Paare von Farbkomponenten sind ein Hinweis auf
-        verschmolzene Segmentierung (Artefakt); bestes Paar-Uberlapp-Mass."""
+        verschmolzene Segmentierung (Artefakt). Rueckgabe: (Ueberlapp-Mass,
+        Buchstabe a, Buchstabe b) des schlechtesten Paares."""
+        keys = list(regions.keys())
         vals = list(regions.values())
         worst = 0.0
+        worst_pair = (None, None)
         for i in range(len(vals)):
             for j in range(i + 1, len(vals)):
                 a, b = vals[i], vals[j]
@@ -144,8 +147,11 @@ class NutriScoreDetector:
                 iy = min(a["y"] + a["h"], b["y"] + b["h"]) - max(a["y"], b["y"])
                 if ix <= 0 or iy <= 0:
                     continue
-                worst = max(worst, min(1.0, ix * iy / min(a["area"], b["area"])))
-        return worst
+                ov = min(1.0, ix * iy / min(a["area"], b["area"]))
+                if ov > worst:
+                    worst = ov
+                    worst_pair = (keys[i], keys[j])
+        return worst, worst_pair[0], worst_pair[1]
 
     def _capsule_letter(self, tb: dict, present: list[str]) -> tuple[str | None, dict]:
         """Offizielle Geometrie: das Score-Band ist Kapsel und damit messbar
@@ -159,6 +165,11 @@ class NutriScoreDetector:
         ratios = {L: round(min(tb[L]["h"] / h_med, tb[L]["w"] / w_med), 3)
                   for L in present}
         cap = max(ratios, key=ratios.get)
+        # Offizielle Geometrie: Kapsel max. 1.25x so hoch und 1.20-1.38x
+        # so breit wie die uebrigen Baender. Deutlich groessere Werte
+        # entstehen, wenn Design-Elemente mit dem Band verschmelzen.
+        if ratios[cap] > 1.60:
+            return None, ratios
         if len(present) >= self.min_colors \
                 and tb[cap]["h"] >= self.capsule_h_ratio * h_med \
                 and tb[cap]["w"] >= self.capsule_w_ratio * w_med:
@@ -167,6 +178,23 @@ class NutriScoreDetector:
             o_med = float(np.median(others))
             if o_med > 0 and min(others) < self.band_h_consistency * o_med:
                 return None, ratios
+            # Offizielle Geometrie: die Kapsel ist das Score-Band und sitzt
+            # an seiner festen Position in der Reihe (A ganz links ... E ganz
+            # rechts). D.h. links von der Kapsel duerfen nur kleinere, rechts
+            # nur groessere Buchstaben stehen. Farbige Design-Elemente, die
+            # zufaellig eine Treppe bilden, verletzen das fast immer.
+            cap_cx = tb[cap]["x"] + tb[cap]["w"] / 2
+            equal_tol = max(4.0, 0.3 * h_med)
+            for L in present:
+                if L == cap:
+                    continue
+                cx = tb[L]["x"] + tb[L]["w"] / 2
+                if abs(cx - cap_cx) <= equal_tol:
+                    continue  # praktisch gleiche Position (z.B. verschmolzen)
+                if cx < cap_cx and L > cap:
+                    return None, ratios
+                if cx > cap_cx and L < cap:
+                    return None, ratios
             return cap, ratios
         return None, ratios
 
@@ -263,7 +291,31 @@ class NutriScoreDetector:
             else:
                 continue
 
-            purity = 1.0 - self._max_box_overlap(regions)
+            # Offizielle Geometrie: die Nicht-Score-Baender sind mindestens
+            # ~0.87x so gross wie der Median (benachbartes Band). Stark
+            # kleinere Elemente bedeuten, dass die "Reihe" aus zufaelligen
+            # Design-Elementen unterschiedlicher Groesse besteht.
+            if evidence == 2:
+                others_r = [v for L, v in ratios.items() if L != score_letter]
+                if others_r and min(others_r) < 0.55:
+                    continue
+
+            worst_ov, ov_a, ov_b = self._max_box_overlap(regions)
+            purity = 1.0 - worst_ov
+            # Kapsel-Pfad (evidence 2): Zwei Ueberreste verschiedener Farben,
+            # die fast identische Boxen haben (z.B. rote Schriftzuege), sind
+            # kein Logo. Erlaubt bleibt eine starke Ueberlappung, wenn die
+            # Kapsel (Score-Band) beteiligt ist: deren Farbe verschmilzt oft
+            # mit einem dahinterliegenden, aehnlich farbigen
+            # Verpackungshintergrund zu einer grossen Komponente.
+            if evidence == 2 and worst_ov >= 0.70 \
+                    and ov_a != score_letter and ov_b != score_letter:
+                continue
+            # Buchstaben-Loch-Pfad (evidence 1): hier gibt es keine Kapsel,
+            # die Ueberlappung erklaeren koennte; stark verunreinigte
+            # Kandidaten sind Design-Elemente.
+            if evidence == 1 and purity < 0.50:
+                continue
             candidate = {
                 "bbox": {"x": int(bb_x0), "y": int(bb_y0), "w": int(bw), "h": int(bh)},
                 "counts": counts,
